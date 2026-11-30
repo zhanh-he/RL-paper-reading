@@ -45,11 +45,18 @@
     <main class="lab-main">
       <section class="lab-heading">
         <div>
-          <p class="eyebrow">Experiment evidence · research updated 15 Oct 2026</p>
+          <p class="eyebrow">Experiment evidence · verified records</p>
           <h1>Music-RL Live</h1>
           <p class="lab-subtitle">逐样本对齐输入、基线、训练阶段与客观分数。先听，再核对 MIDI 与指标。</p>
         </div>
         <div class="lab-legend" aria-label="Evidence labels"><span class="state measured">实测</span><span class="state diagnostic">诊断</span><span class="state inference">推理</span><span class="state pending">待运行</span></div>
+      </section>
+
+      <section class="evidence-note" id="wildsongbench-results" aria-label="WildSongBench 完整 Muse 结果">
+        <strong>WildSongBench · Muse 全量配对结果</strong>
+        <p><time datetime="2026-11-23">2026-11-23 核验</time> · Muse-0.6B 原版与 Muse Mean7 v3 第 270 步，每组 192 题、384 个候选，九项指标完整。</p>
+        <p>SongBench 5.8746 → 6.0860；Q3O 4.3365 → 4.2227，控制分下降；PER 60.85% → 49.11%，但变化的 95% 配对区间跨 0，改善尚不确定。</p>
+        <p><a class="source-link" href="./experiment-synthesis.html#wildsongbench">完整九项结果与 95% 区间</a> · <a class="source-link" href="./data/wildsongbench-muse-paired.json" download>完整回执 JSON</a></p>
       </section>
 
       <section class="talk-downloads" id="talk-downloads" aria-labelledby="talk-downloads-title">

@@ -76,8 +76,9 @@
 
     <section id="recovery" aria-labelledby="recovery-title">
       <h2 id="recovery-title">实验结果回收</h2>
-      <p class="scope">核对于 <time datetime="2026-11-16">2026 年 11 月 16 日</time>（Perth）。</p>
+      <p class="scope">Muse 全量结果于 <time datetime="2026-11-30">2026 年 11 月 30 日</time>重新核对，原评分核验日期为 11 月 23 日。其余历史条目保留 11 月 16 日核对状态。</p>
       <ul>
+        <li><strong>WildSongBench · Muse 全量配对评测。</strong>原版 Muse-0.6B 与 Mean7 v3 第 270 步各完成 192 题、384 个候选，九项指标齐全。SongBench 从 5.8746 升至 6.0860，Q3O 从 4.3365 降至 4.2227；PER 从 60.85% 降至 49.11%，但配对区间跨 0。 <a href="#wildsongbench">完整九项表、95% 区间与评测限制</a> · <a href="./data/wildsongbench-muse-paired.json" download>完整汇总 JSON</a></li>
         <li><strong>SheetSage2 · 程序化谐波探针。</strong>四种条件各 12 份预测，共 48 份，三项 F1 已补齐。原版、500 ms 前置静音和 −6 dB 增益的绝对音高起音 F1 均为 100%，30 dB SNR 噪声条件为 75%。 <a href="../amt/demos/?run=sheetsage2-harmonic-smoke#experiments">查看完整表格与评分协议</a></li>
         <li><strong>LaDA-Band · MUSDB18-HQ。</strong>CUDA 12.8 环境的 14 项测试通过，完成两次预检更新并核对两份保存记录。合格训练集为 83 首、1,087 段，验证集为 14 首、208 段，50 首测试曲仍封存。两组正式训练与六项消融仍缺结果。 <a href="./data/lada-band-musdb-preflight-recovery.json">预检回执</a> · <a href="./vocal-lada.html">已归档的固定乐句实验</a></li>
         <li><strong>AR / NAR 与 CoT。</strong>两次公开 Muse AR-only 容量检查各完成 20 步，四组合成数据检查各完成三步。真实 CoT 和 NAR 的质量对照待完成。 <a href="../musicgen/#records">查看工程结果</a></li>
