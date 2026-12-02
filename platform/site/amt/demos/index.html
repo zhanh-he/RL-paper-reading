@@ -35,6 +35,29 @@
         <button class="lab-tab" id="tab-rewards" role="tab" data-tab="rewards" aria-controls="panel-rewards" aria-selected="false" tabindex="-1">Rewards</button>
       </nav>
       <section class="lab-view" id="panel-experiments" role="tabpanel" aria-labelledby="tab-experiments">
+        <section class="score-study" id="sheetsage2-rlvr" aria-labelledby="sheetsage2-rlvr-title">
+          <div class="amt-section-heading"><h2 id="sheetsage2-rlvr-title">SheetSage2 · 拍点 F1 强化学习</h2><span>正式结果待填</span></div>
+          <p class="section-copy"><strong>只奖励拍点，能否提高拍点而不损伤其他转录任务？</strong> 从同一套官方 AR 权重起跑。每条音频生成完整谱面，只用人工标注的 Beat F1 给采样结果打分。下拍、调性、和弦、结构和旋律保留为独立评测，不混进主奖励。</p>
+          <div class="table-shell lab-table amt-table" tabindex="0" role="region" aria-label="SheetSage2 拍点 RL 正式结果">
+            <table>
+              <thead><tr><th scope="col">对照</th><th scope="col">比较什么</th><th scope="col">Beat F1</th><th scope="col">相对 GRPO 的配对差</th><th scope="col">其他任务</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">官方 AR（冻结）</th><td>不训练对照</td><td>待实测</td><td>待实测</td><td>待实测</td></tr>
+                <tr><th scope="row">GRPO</th><td>主 RL 基线 · 纯 Beat F1</td><td>待实测</td><td>基准</td><td>待实测</td></tr>
+                <tr><th scope="row">Dr.GRPO</th><td>奖励和输出长度归一化</td><td>待实测</td><td>待实测</td><td>待实测</td></tr>
+                <tr><th scope="row">DAPO</th><td>动态采样与裁剪；弃样也计入预算</td><td>待实测</td><td>待实测</td><td>待实测</td></tr>
+                <tr><th scope="row">GSPO</th><td>整条序列的似然比与裁剪</td><td>待实测</td><td>待实测</td><td>待实测</td></tr>
+                <tr><th scope="row">CISPO / SAPO</th><td>token 权重裁剪与软门控，分别核验</td><td>待实测</td><td>待实测</td><td>待实测</td></tr>
+                <tr><th scope="row">Score Centering</th><td>单独消融：在相同采样偏差下比较开、关</td><td>待实测</td><td>不混入主表排名</td><td>待实测</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="choral-deep-dive"><summary>全量验收 · 哪些结果才会填进来</summary>
+            <p class="section-copy">工程关卡：实际读取数据、生成、打分、更新策略和重载 checkpoint。通过短交互预检后才提交正式轮次；预检、排队和训练中都不算结果。</p>
+            <p class="section-copy">正式方法组使用同一份全量训练和开发清单、相同初始权重、配对种子及预算口径。验证阶段只用开发集；锁定测试时按 <a href="https://arxiv.org/html/2610.05336v1#A4">论文协议</a> 核对 8 个数据集、15 项指标。保留原始分数、配对差值及置信区间、实际评测覆盖和算力用量；缺数据不拿小样补。其他任务的非劣效结论以预先设定的容忍范围为准。</p>
+          </details>
+          <p class="section-copy">下方的拍点 SFT 是旧实验，不是本轮的 RL 基线。</p>
+        </section>
         <section class="score-study" id="sheetsage2-beat-transfer" aria-labelledby="sheetsage2-beat-transfer-title">
           <div class="amt-section-heading"><h2 id="sheetsage2-beat-transfer-title">SheetSage2 · 拍点专项 SFT 的负结果</h2><span>已测 · 3 种子 · 非全论文复现</span></div>
           <p class="section-copy"><strong>只用拍点标注做 SFT，把拍点本身也调差了。</strong> 小节首拍和调性同时下降；和弦、旋律和结构尚不能判定不退化。这不是「拍点先变强，其他任务才付出代价」的证据。</p>

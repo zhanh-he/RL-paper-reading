@@ -32,6 +32,7 @@ function selectOptions(select, options, selected) {
 }
 
 function setTab(id) {
+  const anchor = id === 'sheetsage2-rlvr' ? id : null;
   if (!['experiments', 'datasets', 'models', 'rewards'].includes(id)) id = 'experiments';
   for (const tab of document.querySelectorAll('[data-tab]')) {
     const selected = tab.dataset.tab === id;
@@ -40,8 +41,12 @@ function setTab(id) {
     $(`#panel-${tab.dataset.tab}`).hidden = !selected;
   }
   for (const audio of document.querySelectorAll('[role=tabpanel][hidden] audio')) audio.pause();
-  if (location.hash !== `#${id}`) history.replaceState(null, '', `#${id}`);
-  if (id === 'experiments') requestAnimationFrame(drawCharts);
+  const hash = `#${anchor || id}`;
+  if (location.hash !== hash) history.replaceState(null, '', hash);
+  if (id === 'experiments') requestAnimationFrame(() => {
+    drawCharts();
+    if (anchor) document.getElementById(anchor)?.scrollIntoView();
+  });
 }
 
 for (const tab of document.querySelectorAll('[data-tab]')) {
