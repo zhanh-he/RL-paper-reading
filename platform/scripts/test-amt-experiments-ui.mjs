@@ -22,7 +22,7 @@ try {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
   // Dedicated Playwright Chromium with an isolated temporary profile.
-  browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined });
   const page = await browser.newPage();
   const errors = []; page.on('pageerror', error => errors.push(error.message));
   const out = process.env.QA_OUTPUT || '/tmp/amt-experiments-qa'; fs.mkdirSync(out, { recursive: true });
@@ -108,10 +108,18 @@ try {
   }
   for (const width of [1440,390]) {
     await page.setViewportSize({width,height:1000});
-    await page.goto(`${base}/amt/demos/?run=asap-duet-benchmark#experiments`);
+    await page.goto(`${base}/amt/demos/?run=asap-duet-benchmark&viewport=${width}#experiments`);
     await page.locator('#score-results-body tr').nth(3).waitFor();
     assert.match(await page.locator('#score-results-body').innerText(), /86\.23% \/ 77\.98%/);
     assert.match(await page.locator('#score-results-body').innerText(), /40 updates/);
+    const durationAudit = page.locator('#duet-duration-audit');
+    await durationAudit.getByText('DuET 负结果', { exact:false }).waitFor();
+    await durationAudit.getByText('第 13 小节', { exact:false }).waitFor();
+    assert.match(await durationAudit.innerText(), /前四小节的音高、位置和时值完全一样/);
+    assert.match(await durationAudit.innerText(), /改对/);
+    assert.match(await durationAudit.innerText(), /改错/);
+    assert.equal(await page.locator('#media-grid').isVisible(), false);
+    await page.locator('#duet-show-previews').click();
     assert.equal(await page.locator('#media-grid .amt-score-preview img').count(),4);
     await page.waitForFunction(() => [...document.querySelectorAll('#media-grid img')].every(image => image.complete && image.naturalWidth > 0));
     assert.equal(await page.locator('#media-grid a').count(),4);
@@ -125,6 +133,10 @@ try {
     assert.equal(await page.locator('#large-roll').isVisible(),false);
     await page.keyboard.press('Escape');
     await page.locator('#sample-select').selectOption('test-07');
+    await durationAudit.getByText('第 34 小节', { exact:false }).waitFor();
+    assert.match(await durationAudit.innerText(), /八分音符 ✓ 改对/);
+    assert.equal(await page.locator('#media-grid').isVisible(), false);
+    await page.locator('#duet-show-previews').click();
     await page.waitForFunction(() => [...document.querySelectorAll('#media-grid img')].every(image => image.complete && image.naturalWidth > 0 && image.src.includes('test-07')));
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
     await page.screenshot({path:path.join(out,`real-score-${width}.png`),fullPage:true});

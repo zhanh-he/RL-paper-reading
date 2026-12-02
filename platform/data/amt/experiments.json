@@ -27,7 +27,38 @@
             "score_image": "amt/demos/score-examples/test-02/reference.svg",
             "musicxml": "amt/demos/score-examples/test-02/reference-full.musicxml"
           },
-          "note": "Post-hoc illustrative improved/worsened work, not representative sampling. First four notated measures shown; full-score metrics and complete MusicXML remain available. ASAP (Foscarin et al.), CC BY-NC-SA 4.0. Score images rendered by Verovio 6.3.0; no acoustic input or audio quality score is implied by this MIDI-to-score experiment."
+          "note": "Post-hoc illustrative improved/worsened work, not representative sampling. First four notated measures shown; full-score metrics and complete MusicXML remain available. ASAP (Foscarin et al.), CC BY-NC-SA 4.0. Score images rendered by Verovio 6.3.0; no acoustic input or audio quality score is implied by this MIDI-to-score experiment.",
+          "duration_audit": {
+            "first_four_identical": true,
+            "changed_at_shared_positions": [
+              2,
+              2
+            ],
+            "examples": [
+              {
+                "measure": 5,
+                "offset": "2",
+                "pitch": 70,
+                "durations": [
+                  "2",
+                  "2",
+                  "1/2",
+                  "1/2"
+                ]
+              },
+              {
+                "measure": 13,
+                "offset": "0",
+                "pitch": 46,
+                "durations": [
+                  "2",
+                  "1",
+                  "2",
+                  "1"
+                ]
+              }
+            ]
+          }
         },
         {
           "id": "test-07",
@@ -40,7 +71,27 @@
             "score_image": "amt/demos/score-examples/test-07/reference.svg",
             "musicxml": "amt/demos/score-examples/test-07/reference-full.musicxml"
           },
-          "note": "Post-hoc illustrative improved/worsened work, not representative sampling. First four notated measures shown; full-score metrics and complete MusicXML remain available. ASAP (Foscarin et al.), CC BY-NC-SA 4.0. Score images rendered by Verovio 6.3.0; no acoustic input or audio quality score is implied by this MIDI-to-score experiment."
+          "note": "Post-hoc illustrative improved/worsened work, not representative sampling. First four notated measures shown; full-score metrics and complete MusicXML remain available. ASAP (Foscarin et al.), CC BY-NC-SA 4.0. Score images rendered by Verovio 6.3.0; no acoustic input or audio quality score is implied by this MIDI-to-score experiment.",
+          "duration_audit": {
+            "first_four_identical": true,
+            "changed_at_shared_positions": [
+              23,
+              17
+            ],
+            "examples": [
+              {
+                "measure": 34,
+                "offset": "0",
+                "pitch": 62,
+                "durations": [
+                  "1/2",
+                  "1",
+                  "1",
+                  "1/2"
+                ]
+              }
+            ]
+          }
         }
       ],
       "conditions": [

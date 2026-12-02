@@ -7,9 +7,9 @@
     <title>AMT Experiments | RL Learning</title>
     <link rel="stylesheet" href="../../assets/styles.css?v=20261022-catalogs" />
     <link rel="stylesheet" href="../../demos/styles.css?v=20261015-talk-downloads" />
-    <link rel="stylesheet" href="./styles.css?v=20261030-score-study" />
+    <link rel="stylesheet" href="./styles.css?v=20261202-duet-duration-audit" />
     <script defer src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
-    <script type="module" src="./app.js?v=20261030-score-study"></script>
+    <script type="module" src="./app.js?v=20261202-duet-duration-audit"></script>
     <script type="module" src="./score-study.js?v=20261030"></script>
   </head>
   <body>
@@ -101,8 +101,10 @@
         </section>
         <section class="amt-replay" aria-labelledby="replay-title">
           <div class="amt-section-heading"><h3 id="replay-title">同一首歌 · MIDI 与试听</h3><label>一行几个图 <select id="columns"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option></select></label></div>
+          <section id="duet-duration-audit" class="section-copy" aria-label="DuET 时值差异核查" hidden></section>
           <div id="score-input" class="section-copy" hidden></div>
           <div class="stage-rail" id="steps" aria-label="Optimizer checkpoints"><span class="amt-inline-empty">Checkpoint 待配置</span></div>
+          <button id="duet-show-previews" type="button" class="source-link" aria-controls="media-grid" hidden></button>
           <div class="amt-media-grid" id="media-grid"></div>
           <p class="stage-context" id="sample-context">实验任务、模型、数据划分与 reward 尚未确定。</p>
         </section>

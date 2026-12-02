@@ -112,7 +112,55 @@ function renderMedia() {
   const input = $('#score-input');
   input.hidden = !scoreComparison;
   input.replaceChildren();
-  if (scoreComparison) input.append(text('strong', 'Model input · Real performance MIDI '), link('下载完整演奏 MIDI ↓', mediaURL(sample.input.midi)), text('span', ' · 下方为同作品前四小节的参考、冻结、SFT 与 GRPO 记谱输出。'));
+  if (scoreComparison) input.append(text('strong', 'Model input · Real performance MIDI '), link('下载完整演奏 MIDI ↓', mediaURL(sample.input.midi)), text('span', ' · 原始对照为同作品前四小节；完整 MusicXML 保留在下方。'));
+  const audit = scoreComparison && sample.duration_audit;
+  const auditBox = $('#duet-duration-audit');
+  const previews = $('#duet-show-previews');
+  const media = $('#media-grid');
+  auditBox.hidden = !audit;
+  auditBox.replaceChildren();
+  previews.hidden = !audit;
+  previews.setAttribute('aria-expanded', 'false');
+  previews.textContent = '展开前四小节谱面和完整 MusicXML 下载';
+  media.hidden = Boolean(audit) || (isAudit() && !sample);
+  if (audit) {
+    const frozen = experiment.conditions[0].evaluation.values;
+    const sft = experiment.conditions[1].evaluation.values;
+    const grpo = experiment.conditions[2].evaluation.values;
+    const pitches = ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+    const formatDuration = value => ({ '2':'二分音符', '1':'四分音符', '1/2':'八分音符' }[value] || `${value} 个四分音符`);
+    const table = text('table', '');
+    const body = text('tbody', '');
+    const head = text('thead', '');
+    const labels = text('tr', '');
+    for (const name of ['位置', '参考谱', 'Frozen', 'SFT', 'GRPO']) labels.append(text('th', name));
+    head.append(labels);
+    for (const example of audit.examples) {
+      const row = text('tr', '');
+      row.append(text('th', `第 ${example.measure} 小节 · ${pitches[example.pitch % 12]}${Math.floor(example.pitch / 12) - 1} · 距小节开头 ${example.offset} 个四分音符`));
+      for (const [index, value] of example.durations.entries()) {
+        const aligned = index >= 2 && value === example.durations[0] && value !== example.durations[1];
+        const regressed = index >= 2 && value !== example.durations[0] && example.durations[1] === example.durations[0];
+        row.append(text('td', formatDuration(value) + (aligned ? ' ✓ 改对' : regressed ? ' ✗ 改错' : '')));
+      }
+      body.append(row);
+    }
+    table.append(head, body);
+    const tableShell = text('div', '', 'table-shell lab-table amt-table');
+    tableShell.tabIndex = 0; tableShell.append(table);
+    auditBox.append(
+      text('h3', 'DuET 负结果：两种适配都没改善整谱'),
+      text('p', `8 首作品的整谱 Mean ER（越低越好）：Frozen ${frozen.MeanER.toFixed(3)}%，SFT ${sft.MeanER.toFixed(3)}%，GRPO ${grpo.MeanER.toFixed(3)}%。目标最相关的 OffsetER 也没有下降。`, 'section-copy'),
+      text('p', `${audit.first_four_identical ? '前四小节的音高、位置和时值完全一样。' : ''} 全谱在相同小节、位置和音高下，SFT 和 GRPO 分别改了 ${audit.changed_at_shared_positions.join(' / ')} 处时值。以下是能和参考谱逐项对齐的真实改动，不代表整首谱改善，也未计入移位或增删音符。`, 'section-copy'),
+      tableShell,
+      text('p', '下一轮先验证解码器能否在真实难例上选出更好的时值。再比较冻结模型、SFT 和整段序列 RL，在未参与调参的作品上同时检查音符结束位置、整谱错误和漏音／多音。', 'section-copy'),
+    );
+    previews.onclick = () => {
+      media.hidden = !media.hidden;
+      previews.setAttribute('aria-expanded', String(!media.hidden));
+      previews.textContent = media.hidden ? '展开前四小节谱面和完整 MusicXML 下载' : '收起前四小节和下载';
+    };
+  }
   const allNotes = entries.flatMap(([, asset]) => asset?.notes || []);
   $('#media-grid').replaceChildren(...entries.map(([title, asset, pending]) => {
     const article = text('article', '', 'amt-media');
