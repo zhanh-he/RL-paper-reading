@@ -35,6 +35,25 @@
         <button class="lab-tab" id="tab-rewards" role="tab" data-tab="rewards" aria-controls="panel-rewards" aria-selected="false" tabindex="-1">Rewards</button>
       </nav>
       <section class="lab-view" id="panel-experiments" role="tabpanel" aria-labelledby="tab-experiments">
+        <section class="score-study" id="sheetsage2-beat-transfer" aria-labelledby="sheetsage2-beat-transfer-title">
+          <div class="amt-section-heading"><h2 id="sheetsage2-beat-transfer-title">SheetSage2 · 拍点专项 SFT 的负结果</h2><span>已测 · 3 种子 · 非全论文复现</span></div>
+          <p class="section-copy"><strong>只用拍点标注做 SFT，把拍点本身也调差了。</strong> 小节首拍和调性同时下降；和弦、旋律和结构尚不能判定不退化。这不是「拍点先变强，其他任务才付出代价」的证据。</p>
+          <div class="table-shell lab-table amt-table" tabindex="0" role="region" aria-label="SheetSage2 拍点专项微调配对结果">
+            <table><thead><tr><th scope="col">任务</th><th scope="col">多任务 RL 后的基线</th><th scope="col">拍点 SFT 后</th><th scope="col">配对差值（百分点）</th><th scope="col">95% 区间</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">拍点 F1</th><td>86.57%</td><td>73.00%</td><td>−13.58</td><td>[−15.48, −11.79]</td></tr>
+              <tr><th scope="row">小节首拍 F1</th><td>81.54%</td><td>67.28%</td><td>−14.26</td><td>[−16.98, −11.55]</td></tr>
+              <tr><th scope="row">调性</th><td>70.11%</td><td>65.67%</td><td>−4.43</td><td>[−6.66, −2.20]</td></tr>
+              <tr><th scope="row">和弦</th><td>85.73%</td><td>85.28%</td><td>−0.45</td><td>[−1.50, +0.60]</td></tr>
+              <tr><th scope="row">人声旋律</th><td>47.54%</td><td>47.89%</td><td>+0.36</td><td>[−1.20, +1.92]</td></tr>
+              <tr><th scope="row">结构</th><td>81.03%</td><td>81.28%</td><td>+0.25</td><td>[−0.73, +1.23]</td></tr>
+            </tbody></table>
+          </div>
+          <details class="choral-deep-dive"><summary>这次测了什么 · 下一轮怎么测</summary>
+            <p class="section-copy">先做多任务 RL（1,581 个音频片段、1,600 次更新），然后固定其 checkpoint。表里比较的是这个冻结基线与三个 rank-64 拍点 LoRA，每种子 2,000 次交叉熵更新。第二阶段是 SFT，不是 RL；表里也没有隔离第一阶段 RL 的效果。差值使用未四舍五入的分数，按歌曲分组和种子配对重采样。</p>
+            <p class="section-copy">这是 GTZAN + RWC-Pop 的自定义评测，不能代替 <a href="https://arxiv.org/html/2610.05336v1#A4">论文的八个数据集、15 项指标</a>。下一轮计划从官方 AR 权重统一起跑，对照冻结基线、拍点 SFT、只用拍点奖励的 RL；先验证拍点提升，再按预设阈值检验其他任务是否退化。新对照尚无结果。</p>
+          </details>
+        </section>
         <section class="score-study" aria-labelledby="score-study-title">
           <div class="amt-section-heading"><h2 id="score-study-title">Audio-to-Score / MIDI-to-Score · Benchmark 实验</h2><span id="score-study-date">读取论文协议</span></div>
           <p class="section-copy">按公开论文的数据、输入输出和评价协议安排。先建立真实作品的 frozen baseline，再测小规模适配与独立谱面指标。</p>
