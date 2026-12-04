@@ -1,8 +1,8 @@
 # RL Learning
 
-[MusicGen / RL / Reward catalog](https://zhanh-he.github.io/RL-paper-reading/) · [AMT catalog](https://zhanh-he.github.io/RL-paper-reading/amt/) · [MusicGen Live](https://zhanh-he.github.io/RL-paper-reading/musicgen/) · [Music-RL Live](https://zhanh-he.github.io/RL-paper-reading/demos/) · [AMT live](https://zhanh-he.github.io/RL-paper-reading/amt/demos/) · [Request an update](upd_request/README.md)
+[文献目录 · MusicGen / RL / Reward / AMT](https://zhanh-he.github.io/RL-paper-reading/) · [MusicGen Live](https://zhanh-he.github.io/RL-paper-reading/musicgen/) · [Music-RL Live](https://zhanh-he.github.io/RL-paper-reading/demos/) · [AMT live](https://zhanh-he.github.io/RL-paper-reading/amt/demos/) · [Request an update](upd_request/README.md)
 
-One repository, two independent literature catalogs. MusicGen / RL / Reward covers music generation, evaluation, post-training and related methods. AMT covers automatic music transcription, multipitch estimation and voice assignment. Each has its own table, filters, export and update requests. The repository URL stays unchanged so existing links still work.
+所有文献共用一个目录、一份数据。MusicGen、RL、Reward 与 AMT 在同一张表中搜索、筛选和导出；转录文献选择 Domain → `AMT`。旧 `/amt/` 地址与论文链接自动转到统一目录，实验页地址不变。
 
 [MusicGen Live](https://zhanh-he.github.io/RL-paper-reading/musicgen/) tracks music-generation methodology: explicit score planning, AR / NAR, supervised baselines, controllability and editing. It separates research plans, engineering checks, measured training and scientific conclusions. See the [MusicGen publishing guide](platform/docs/MUSICGEN_EXPERIMENTS.md).
 
@@ -15,11 +15,7 @@ The independent [AMT live page](https://zhanh-he.github.io/RL-paper-reading/amt/
 把下面对应的一条发给任意聊天窗，再补上具体论文、修改要求或运行记录。
 
 ```text
-更新 zhanh-he/RL-paper-reading 的 RL catalog（文献目录）：按 AGENTS.md 和 platform/docs/EDITING.md 处理 upd_request/rl/ 及我本次补充的文献，维护 platform/data/rl/literature.csv，同步相关 Obsidian，构建检查并发布。目标网页是仓库 Pages 根目录。
-```
-
-```text
-更新 zhanh-he/RL-paper-reading 的 AMT catalog（转录文献目录）：按 AGENTS.md 和 platform/docs/EDITING.md 处理 upd_request/amt/ 及我本次补充的文献，维护 platform/data/amt/literature.csv，同步相关 Obsidian，构建检查并发布。目标网页是 /amt/。
+更新 zhanh-he/RL-paper-reading 的文献目录：按 AGENTS.md 和 platform/docs/EDITING.md 处理 upd_request/rl/、upd_request/amt/ 及我本次补充的文献，统一维护 platform/data/literature.csv；转录文献使用 domain=AMT。同步相关 Obsidian，构建检查并发布到仓库 Pages 根目录。不要新建第二个 catalog。
 ```
 
 ```text
@@ -50,16 +46,16 @@ Each task owns `models/`, `rewards/` and `rl/{dpo,grpo}/`. A model folder holds 
 
 ## Literature And Updates
 
-1. 选择 [MusicGen / RL / Reward](https://zhanh-he.github.io/RL-paper-reading/) 或 [AMT](https://zhanh-he.github.io/RL-paper-reading/amt/)，搜索、筛选、排序或导出。页面顶部可以切换目录。
+1. 打开[统一文献目录](https://zhanh-he.github.io/RL-paper-reading/)，搜索、筛选、排序或导出。只看转录文献时，选择 Domain → `AMT`。
 2. 修改请求按领域放到 [`upd_request/rl/`](upd_request/rl/) 或 [`upd_request/amt/`](upd_request/amt/)，各有 Zhanh、Other（Felix / Jiahao / 同事）、Hanyu 三个 TXT。[直接编辑入口](upd_request/README.md)不需要安装 GitHub App；标明推荐人及评分后提交即可。完成后按领域带时间戳归档，旧历史不动。
-3. 直接维护数据时，编辑 [RL CSV](platform/data/rl/literature.csv) 或 [AMT CSV](platform/data/amt/literature.csv)，不要手改生成的网页和 JSON；具体字段见 [editing guide](platform/docs/EDITING.md)。同一篇文章只保留一个主目录归属，ID、评分、个人解读和原文链接不能因迁移丢失。
+3. 直接维护数据时，只编辑[统一 CSV](platform/data/literature.csv)，不要手改生成的网页和 JSON；具体字段见 [editing guide](platform/docs/EDITING.md)。同一篇文章只保留一条记录，ID、评分、个人解读和原文链接不能因迁移丢失。
 
 The repository is public. Do not commit private Obsidian notes, restricted datasets, model checkpoints, credentials or audio without redistribution rights. Published paper results, local measurements and proposed experiments must be labeled separately.
 
 Public audio is MP3 only, including GitHub release assets: 192 kbps / 48 kHz, without loudness normalization. Keep lossless scoring originals outside the repository; record their hashes separately from MP3 listening copies. Build checks reject other audio formats.
 
 ## Labels
-- Domain：`MusicGen(LLM) / MusicGen(Small) / MusicGen(Mid) / MusicGen(Large) / MusicGen / MusicFoundation / MusicEval / MusicTranscription / MIR / AudioGen / Speech / SpeechEnhance / AudioLLM / LLM / CV / MachineLearning / SourceSep / Multimodal / Other`
+- Domain：`MusicGen(LLM) / MusicGen(Small) / MusicGen(Mid) / MusicGen(Large) / MusicGen / MusicFoundation / MusicEval / AMT / MIR / AudioGen / Speech / SpeechEnhance / AudioLLM / LLM / CV / MachineLearning / SourceSep / Multimodal / Other`
 - Workstream：`Reward / RL / Reward-n-RL / 基础知识 / Other`
 - `MusicFoundation` 留给 MERT/MuQ 等理解表征；`MusicGen(LLM)` 是语言模型/LM+渲染体系。非 LM 生成器按已核验参考配置分 Small <1B、Mid 1–3B、Large >3B；未知规模保留 MusicGen。这是目录约定，不是统一行业标准。
 - Domain 下拉框可多选，取消勾选即排除；筛选链接和 CSV 导出保留当前选择。

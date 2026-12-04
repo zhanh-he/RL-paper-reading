@@ -85,7 +85,7 @@ export function sharedSection(record, date = DATE) {
     ...(record.primary_author ? [`- 主要作者：${record.primary_author}`] : []),
     `- 主要作者机构：${record.author_org || "待核验"}${record.author_org_url ? `；[核验来源](${record.author_org_url})` : ""}`,
     `- 公开入口：${links(record)}`,
-    `- [Online catalog 条目](https://zhanh-he.github.io/RL-paper-reading/${record.catalog === "amt" ? "amt/" : ""}?paper=${encodeURIComponent(record.id)})`, "",
+    `- [Online catalog 条目](https://zhanh-he.github.io/RL-paper-reading/?paper=${encodeURIComponent(record.id)})`, "",
     ...metrics, "",
     ...(record.direct_project_value ? ["### Direct Project Value", "", cell(record.direct_project_value), ""] : []),
     "### 共享项目价值与独立判断", "",
@@ -233,7 +233,7 @@ function main() {
     plan(target, current, next, "updated-shared-table");
   }
   if (write) for (const note of writes) writeNote(vaultRoot, note);
-  const report = { synced_at: DATE, source: "platform/data/{rl,amt}/literature.csv", catalog: selectedCatalog, records: records.length, mode: write ? "write" : "check", changes };
+  const report = { synced_at: DATE, source: "platform/data/literature.csv", catalog: selectedCatalog, records: records.length, mode: write ? "write" : "check", changes };
   if (reportPath) fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + "\n");
   console.log(JSON.stringify({ records: records.length, mode: report.mode, changes: changes.length, newCards: changes.filter((x) => x.action === "created-reading-entry").length }, null, 2));
   if (!write && changes.length) process.exitCode = 1;

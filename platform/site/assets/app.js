@@ -1,7 +1,5 @@
-const CATALOG_ID = document.body.dataset.catalog;
 const SITE_ROOT = new URL(document.body.dataset.siteRoot, window.location.href);
-const DATA_URL = new URL(`data/${CATALOG_ID}-literature.json`, SITE_ROOT);
-const CATALOG_ROUTES = { rl: "./", amt: "amt/" };
+const DATA_URL = new URL("data/literature.json", SITE_ROOT);
 const SORT_KEYS = new Set(["source_order", "title", "domain", "year", "other_rating", "zhanh_rating", "author_org"]);
 const CSV_HEADERS = [
   "year",
@@ -120,9 +118,9 @@ function hydrateFilters() {
   if (state.filters.domain) {
     const included = state.filters.domain === "MusicGen"
       ? domains.filter((domain) => domain.startsWith("MusicGen"))
-      : [state.filters.domain];
+      : [state.filters.domain === "MusicTranscription" ? "AMT" : state.filters.domain];
     if (included.some((domain) => domains.includes(domain))) {
-      state.excludedDomains = new Set(domains.filter((domain) => !included.includes(domain)));
+      state.excludedDomains = new Set([...state.excludedDomains, ...domains.filter((domain) => !included.includes(domain))]);
     }
     state.filters.domain = "";
   }
@@ -152,7 +150,7 @@ function readUrlState() {
   const sort = requestedSort === "felix_rating" ? "other_rating" : requestedSort;
   state.sort = SORT_KEYS.has(sort) ? sort : "source_order";
   state.direction = SORT_KEYS.has(sort) && params.get("dir") === "desc" ? "desc" : "asc";
-  state.excludedDomains = new Set(params.getAll("exclude"));
+  state.excludedDomains = new Set(params.getAll("exclude").map((domain) => domain === "MusicTranscription" ? "AMT" : domain));
 }
 
 function syncControls() {
@@ -184,8 +182,11 @@ function updateUrl() {
   for (const domain of [...state.excludedDomains].sort(collator.compare)) params.append("exclude", domain);
   if (state.sort !== "source_order") params.set("sort", state.sort);
   if (state.direction !== "asc") params.set("dir", state.direction);
-  const query = params.toString();
-  window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
+  const url = new URL(window.location.href);
+  const paper = url.searchParams.get("paper");
+  if (paper) params.set("paper", paper);
+  url.search = params.toString();
+  window.history.replaceState(null, "", url.href);
 }
 
 function ratingValue(value) {
@@ -481,7 +482,7 @@ function exportFilteredCsv() {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = `${CATALOG_ID}-literature-filtered.csv`;
+  anchor.download = "literature-filtered.csv";
   anchor.click();
   URL.revokeObjectURL(url);
   showToast(`Exported ${state.filtered.length} records`);
@@ -585,18 +586,6 @@ async function init() {
     const response = await fetch(DATA_URL, { cache: "no-store" });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     state.catalog = await response.json();
-    // Keep previously shared ?paper= links working after a paper changes catalog.
-    if (initialPaperId && !state.catalog.some((record) => record.id === initialPaperId)) {
-      const response = await fetch(new URL("data/literature.json", SITE_ROOT), { cache: "no-store" });
-      if (!response.ok) throw new Error(`Paper lookup HTTP ${response.status}`);
-      const record = (await response.json()).find((record) => record.id === initialPaperId);
-      if (record && record.catalog !== CATALOG_ID && Object.hasOwn(CATALOG_ROUTES, record.catalog)) {
-        const target = new URL(CATALOG_ROUTES[record.catalog], SITE_ROOT);
-        target.searchParams.set("paper", initialPaperId);
-        window.location.replace(target.href);
-        return;
-      }
-    }
     hydrateFilters();
     syncControls();
     elements.syncStatus.textContent = `${state.catalog.length} records · synced from GitHub`;

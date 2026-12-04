@@ -1,32 +1,32 @@
 # Updating the literature catalog
 
-The two catalogs have independent sources: `platform/data/rl/literature.csv` and
-`platform/data/amt/literature.csv`. RL is published at the Pages root; AMT at `/amt/`.
-Both use `platform/templates/catalog.html` and the same table controls. Generated pages/JSON
-must not be edited manually. `README.md` stays a manually maintained team entrypoint.
+唯一数据源是 `platform/data/literature.csv`，唯一文献目录位于 Pages 根目录。
+MusicGen、RL、Reward 与 AMT 共用搜索、筛选和导出。AMT 是 `domain`，不再单独建目录。
+网页由 `platform/templates/catalog.html` 生成，不要手改生成的 HTML/JSON。
+`README.md` 保持简短，由人工维护。
 
-## Catalog ownership
+## One catalog, domain labels
 
-- **RL**: MusicGen, music evaluation, reward, RL and supporting cross-domain methods. Beat/genre tools used to evaluate generation stay here; they are not automatically AMT.
-- **AMT**: audio-to-note transcription, multi-instrument transcription, choral transcription, multipitch estimation and voice assignment. `MusicTranscription` is the domain label; `RL` can still be its workstream if the paper actually studies RL.
-- Keep one owning catalog per paper, stable IDs, all ratings, attributed comments and links. Global validation rejects duplicate IDs/titles across the two files. Cross-field papers use links, not copied editable records.
-- `platform/site/data/{rl,amt}-literature.json` are the separate public tables. The old combined `literature.json` is kept only for integrations and resolving pre-split `?paper=` links.
+- **AMT**: audio-to-note transcription, multi-instrument/choral transcription, multipitch estimation and voice assignment. Use `domain=AMT`; `RL` may still be its workstream when the paper studies RL. Beat/genre tools used to evaluate generation keep their actual domain, not AMT.
+- Each paper has one row, a stable ID and preserved ratings, attributed comments and links. Validation rejects duplicate IDs/titles across the whole CSV.
+- `platform/site/data/literature.json` is the canonical public dataset. `{rl,amt}-literature.json` remain generated compatibility subsets; do not edit them or restore separate source files.
+- `/amt/` redirects to the root, retaining query parameters and fragments. New paper links always use `/?paper=<stable-id>`. Legacy `MusicTranscription` filter links are accepted as `AMT`.
 
 ## Recommended no-install workflow
 
-1. Choose RL or AMT in the [request guide](../../upd_request/README.md), then open the corresponding Zhanh, Other (Felix / Jiahao / colleagues) or Hanyu TXT in `upd_request/rl/` or `upd_request/amt/`.
+1. Open the relevant Zhanh, Other (Felix / Jiahao / colleagues) or Hanyu TXT through the [request guide](../../upd_request/README.md). Existing `rl/` and `amt/` request paths remain topic-based inboxes for the same catalog, not separate datasets.
 2. Add papers, method ideas, rating changes or corrections below the marker. Keep each person's rating and judgment attributed.
 3. Commit the TXT through GitHub's normal web editor. No GitHub App is required.
 4. The maintainer/agent verifies the request, archives the original in the same domain's `done_requests/` with an AWST timestamp and processing receipt, then recreates the blank TXT at the stable path.
 
 Historical root archives stay unchanged. The three old root inboxes remain compatibility entry points; if someone adds text there, route it by subject without deleting it. A new method becomes task code under `music-trans/` or `music-gen/` only when implemented.
 
-Contributors who prefer Git may edit either source CSV directly and open a pull
+Contributors who prefer Git may edit the single source CSV directly and open a pull
 request. Pages CMS remains optional for accounts allowed to authorize its GitHub App.
 
 ## Field rules
 
-- `domain`: one of `MusicFoundation`, `MusicGen(LLM)`, `MusicGen(Small)`, `MusicGen(Mid)`, `MusicGen(Large)`, `MusicGen`, `MusicEval`, `MusicTranscription`, `MIR`, `AudioGen`, `Speech`, `SpeechEnhance`,
+- `domain`: one of `MusicFoundation`, `MusicGen(LLM)`, `MusicGen(Small)`, `MusicGen(Mid)`, `MusicGen(Large)`, `MusicGen`, `MusicEval`, `AMT`, `MIR`, `AudioGen`, `Speech`, `SpeechEnhance`,
   `AudioLLM`, `LLM`, `CV`, `MachineLearning`, `SourceSep`, `Multimodal`, or `Other`.
 - `workstream`: one of `Reward`, `RL`, `Reward-n-RL`, `基础知识`, or `Other`. Use `基础知识` for foundational or catch-up reading.
 - `other_rating` and `zhanh_rating`: blank or a value such as `4/5` or `4.5/5`; append `*` when the rating is provisional and awaiting reread. `other_rating` replaces the former Felix column; identify its contributor in `other_note`. A missing score stays blank.
@@ -49,8 +49,7 @@ request. Pages CMS remains optional for accounts allowed to authorize its GitHub
 ## Direct data workflow
 
 GitHub's CSV editor remains available at
-[Edit RL data](https://github.com/zhanh-he/RL-paper-reading/edit/main/platform/data/rl/literature.csv) or
-[Edit AMT data](https://github.com/zhanh-he/RL-paper-reading/edit/main/platform/data/amt/literature.csv).
+[Edit literature data](https://github.com/zhanh-he/RL-paper-reading/edit/main/platform/data/literature.csv).
 After a local edit, run from the repository root:
 
 ```bash
@@ -65,9 +64,10 @@ updates within a minute after a successful merge to `main`.
 ## UI Validation
 
 Run `npm --prefix platform run test:catalog` for catalog and note-preservation checks.
-With Playwright and its dedicated testing browser installed, run
-`npm --prefix platform run test:catalog:ui` for desktop/mobile rendering, filters,
-exports, catalog switching, request paths and legacy paper redirects. If Playwright
+With Playwright and a working dedicated testing browser installed, set
+`CATALOG_TEST_BROWSER` to its executable and run `npm --prefix platform run test:catalog:ui`
+for desktop/mobile rendering, AMT filtering, exports, request paths and legacy paper redirects. If Playwright
 is provided by a shared runtime, set `PLAYWRIGHT_MODULE` to its module path.
 `CATALOG_BASE_URL` optionally targets the deployed site instead of an ephemeral local server.
-Never point browser automation at the user's installed Google Chrome or personal profile.
+The test uses an isolated temporary profile. Never point it at the user's installed Google Chrome,
+personal profile or a browser binary known to crash on this machine. Use the in-app browser when no working test browser is available.

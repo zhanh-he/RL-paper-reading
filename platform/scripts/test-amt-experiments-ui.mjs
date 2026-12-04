@@ -43,7 +43,7 @@ try {
   }
   await page.unroute('**/amt/demos/data/experiments.json');
   await page.goto(`${base}/amt/`);
-  await page.locator('.experiment-link').click();
+  await page.getByRole('link', { name: 'AMT Live', exact: true }).click();
   assert.match(page.url(), /\/amt\/demos\//);
   await page.route('**/amt/demos/data/experiments.json', route => route.fulfill({ json: amtFixture() }));
   await page.setViewportSize({ width: 1440, height: 1000 });

@@ -5,7 +5,8 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { CATALOGS, loadCatalog, parseCsv, renderCatalogPage } from "./sync-catalog.mjs";
+import vm from "node:vm";
+import { CATALOG, loadCatalog, parseCsv, renderCatalogPage, renderLegacyAmtPage } from "./sync-catalog.mjs";
 import { catalogTable, replaceSection, sharedSection, updateFrontmatter } from "./sync-obsidian.mjs";
 
 const records = loadCatalog();
@@ -99,27 +100,32 @@ test("published JSON cannot reveal vault routing", () => {
   assert(json.every((r) => !Object.hasOwn(r, "obsidian_target")));
 });
 
-test("split catalogs are disjoint and have explicit ownership", () => {
+test("one source owns all records; legacy maintenance scopes remain disjoint", () => {
   const byId = new Map(records.map(record => [record.id, record]));
   assert.equal(byId.size, records.length);
   assert.equal(loadCatalog("rl").length + loadCatalog("amt").length, records.length);
-  assert(loadCatalog("amt").every(record => record.domain === "MusicTranscription"));
-  assert(loadCatalog("rl").every(record => record.domain !== "MusicTranscription"));
+  assert(loadCatalog("amt").every(record => record.domain === "AMT"));
+  assert(loadCatalog("rl").every(record => record.domain !== "AMT"));
+  assert(!fs.existsSync(new URL("../data/rl/literature.csv", import.meta.url)));
+  assert(!fs.existsSync(new URL("../data/amt/literature.csv", import.meta.url)));
   assert.throws(() => loadCatalog("unknown"), /Unknown catalog/);
 });
 
-test("each page and public dataset uses its own catalog, assets and request path", () => {
-  for (const [id, config] of Object.entries(CATALOGS)) {
-    const html = renderCatalogPage(id);
-    const target = new URL(`../site/${config.route}index.html`, import.meta.url);
-    assert.equal(fs.readFileSync(target, "utf8"), html);
-    assert(html.includes(`data-catalog="${id}"`));
-    assert(html.includes(`${config.base}assets/app.js`));
-    assert(html.includes(`main/upd_request/${id}`));
-    assert(html.includes(`href="${config.base}musicgen/">MusicGen Live</a>`));
-    assert(html.includes(`href="${config.base}demos/">Music-RL Live</a>`));
-    assert(html.includes('aria-current="page"'));
-    assert(!html.includes("{{"));
+test("the root is the only catalog; old JSON subsets and request URLs remain usable", () => {
+  const html = renderCatalogPage();
+  assert.equal(fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8"), html);
+  assert(html.includes(`<h1 id="catalog-title">${CATALOG.title}</h1>`));
+  assert(html.includes("./assets/app.js"));
+  assert(html.includes("main/upd_request/README.md"));
+  assert(html.includes('href="./musicgen/">MusicGen Live</a>'));
+  assert(html.includes('href="./demos/">Music-RL Live</a>'));
+  assert(html.includes('href="./amt/demos/">AMT Live</a>'));
+  assert(!html.includes('href="./amt/"'));
+  assert(!html.includes("{{"));
+  const app = fs.readFileSync(new URL("../site/assets/app.js", import.meta.url), "utf8");
+  assert(app.includes('new URL("data/literature.json", SITE_ROOT)'));
+  assert(!app.includes("window.location.replace"));
+  for (const id of ["rl", "amt"]) {
     const json = JSON.parse(fs.readFileSync(new URL(`../site/data/${id}-literature.json`, import.meta.url), "utf8"));
     assert.deepEqual(json.map(record => record.id), loadCatalog(id).map(record => record.id));
     assert(json.every(record => record.catalog === id && !Object.hasOwn(record, "obsidian_target")));
@@ -129,7 +135,41 @@ test("each page and public dataset uses its own catalog, assets and request path
     }
   }
   const amt = loadCatalog("amt")[0];
-  assert(sharedSection(amt).includes(`/amt/?paper=${encodeURIComponent(amt.id)}`));
+  assert(sharedSection(amt).includes(`/RL-paper-reading/?paper=${encodeURIComponent(amt.id)}`));
+});
+
+test("legacy AMT redirects preserve paper IDs, filters, fragments and the Pages prefix", () => {
+  const html = renderLegacyAmtPage();
+  assert.equal(fs.readFileSync(new URL("../site/amt/index.html", import.meta.url), "utf8"), html);
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  for (const prefix of ["/", "/RL-paper-reading/"]) {
+    for (const query of ["", "?search=SheetSage&sort=year&dir=desc", "?paper=2026-arXiv-SheetSage2", "?domain=MusicTranscription&exclude=MusicTranscription"]) {
+      const source = new URL(`https://example.org${prefix}amt/${query}#details`);
+      let redirected;
+      vm.runInNewContext(script, { URL, window: { location: {
+        href: source.href, search: source.search, hash: source.hash,
+        replace: value => { redirected = new URL(value); }
+      } } });
+      assert.equal(redirected.pathname, prefix);
+      assert.equal(redirected.hash, "#details");
+      for (const [key, value] of source.searchParams) assert.equal(redirected.searchParams.get(key), value);
+      if (!source.searchParams.has("domain") && !source.searchParams.has("paper")) {
+        assert.equal(redirected.searchParams.get("domain"), "AMT");
+      }
+    }
+  }
+});
+
+test("the unified source rejects duplicate IDs and titles across domains", t => {
+  const source = fs.mkdtempSync(path.join(os.tmpdir(), "catalog-duplicate-test-"));
+  t.after(() => fs.rmSync(source, { recursive: true, force: true }));
+  const rows = parseCsv(fs.readFileSync(new URL("../data/literature.csv", import.meta.url), "utf8"));
+  const duplicate = [...rows[1]];
+  duplicate[rows[0].indexOf("domain")] = "AMT";
+  rows.push(duplicate);
+  fs.writeFileSync(path.join(source, "literature.csv"), rows.map(row => row.map(value => `"${value.replaceAll('"', '""')}"`).join(",")).join("\n") + "\n");
+  assert.throws(() => loadCatalog(undefined, source), /duplicate id/);
+  assert.throws(() => loadCatalog("amt", source), /duplicate title/);
 });
 
 test("Music-RL keeps its replay route and links to the independent MusicGen page", () => {

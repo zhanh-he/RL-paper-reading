@@ -15,9 +15,6 @@ trap 'rm -rf -- "$source_dir"' EXIT
 GIT_TERMINAL_PROMPT=0 git -C "$repo_dir" -c http.lowSpeedLimit=1024 -c http.lowSpeedTime=30 \
   fetch --quiet --no-tags --no-write-fetch-head origin main:refs/remotes/origin/main
 revision=$(git -C "$repo_dir" rev-parse refs/remotes/origin/main)
-for catalog in rl amt; do
-  mkdir "$source_dir/$catalog"
-  git -C "$repo_dir" show "$revision:platform/data/$catalog/literature.csv" > "$source_dir/$catalog/literature.csv"
-done
+git -C "$repo_dir" show "$revision:platform/data/literature.csv" > "$source_dir/literature.csv"
 
 node "$script_dir/sync-obsidian.mjs" --vault "$1" --source-dir "$source_dir" --write

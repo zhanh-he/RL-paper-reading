@@ -13,9 +13,9 @@
       defer
       src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"
     ></script>
-    <script type="module" src="{{BASE}}assets/app.js?v=20261123-catalog"></script>
+    <script type="module" src="{{BASE}}assets/app.js?v=20261204-unified"></script>
   </head>
-  <body data-catalog="{{CATALOG_ID}}" data-site-root="{{BASE}}">
+  <body data-site-root="{{BASE}}">
     <header class="app-header">
       <a class="brand" href="{{BASE}}" aria-label="RL Learning home">
         <span class="brand-mark" aria-hidden="true">RL</span>
@@ -40,7 +40,7 @@
         </a>
         <a
           class="button button-primary"
-          href="https://github.com/zhanh-he/RL-paper-reading/tree/main/upd_request/{{CATALOG_ID}}"
+          href="https://github.com/zhanh-he/RL-paper-reading/blob/main/upd_request/README.md"
           target="_blank"
           rel="noreferrer"
         >
@@ -51,9 +51,9 @@
     </header>
 
     <main>
-      <nav class="catalog-switch" aria-label="Literature catalogs">
-        <a href="{{BASE}}" {{RL_CURRENT}}>MusicGen / RL / Reward</a>
-        <a href="{{BASE}}amt/" {{AMT_CURRENT}}>Music Transcription (AMT)</a>
+      <nav class="catalog-switch" aria-label="Research and experiments">
+        <a href="{{BASE}}" aria-current="page">文献目录</a>
+        <a href="{{BASE}}amt/demos/">AMT Live</a>
         <a href="{{BASE}}amt/research/2026-10-29/">AMT / Score / Generation · Oct 2026</a>
         <a href="{{BASE}}musicgen/">MusicGen Live</a>
         <a href="{{BASE}}demos/">Music-RL Live</a>

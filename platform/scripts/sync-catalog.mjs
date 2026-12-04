@@ -8,9 +8,9 @@ const DATA_DIR = path.join(ROOT, "data");
 const JSON_PATH = path.join(ROOT, "site", "data", "literature.json");
 const CHECK_ONLY = process.argv.includes("--check");
 
-export const CATALOGS = {
-  rl: { title: "MusicGen / RL / Reward", description: "Music generation, reinforcement learning and reward research", route: "./", base: "./" },
-  amt: { title: "Music Transcription (AMT)", description: "Automatic music transcription, multipitch estimation and voice assignment", route: "amt/", base: "../" }
+export const CATALOG = {
+  title: "MusicGen / RL / Reward / AMT",
+  description: "Music generation, reinforcement learning, reward and automatic music transcription research"
 };
 
 const EXPECTED_HEADERS = [
@@ -53,7 +53,7 @@ const DOMAINS = new Set([
   "MusicGen(Large)",
   "MusicFoundation",
   "MusicEval",
-  "MusicTranscription",
+  "AMT",
   "MIR",
   "AudioGen",
   "Speech",
@@ -137,10 +137,10 @@ function validateUrl(value, rowNumber, field, errors) {
   }
 }
 
-function loadSource(catalogId, sourceDir) {
-  const filename = path.join(sourceDir, catalogId, "literature.csv");
+function loadSource(sourceDir) {
+  const filename = path.join(sourceDir, "literature.csv");
   const parsed = parseCsv(fs.readFileSync(filename, "utf8"));
-  if (parsed.length < 1) throw new Error(`${catalogId}: missing CSV headers`);
+  if (parsed.length < 1) throw new Error("Missing CSV headers");
 
   const [headers, ...records] = parsed;
   if (headers.join("\0") !== EXPECTED_HEADERS.join("\0")) {
@@ -164,7 +164,8 @@ function loadSource(catalogId, sourceDir) {
       headers.map((header, column) => [header, values[column] ?? ""])
     );
     record.id = record.id || `${record.year}-${slugify(record.title)}`;
-    record.catalog = catalogId;
+    // Legacy scopes still route private notes and existing JSON integrations.
+    record.catalog = record.domain === "AMT" ? "amt" : "rl";
     record.source_order = index;
     record.keywords_list = record.keywords
       .split(/[；;]/)
@@ -223,29 +224,22 @@ function loadSource(catalogId, sourceDir) {
 }
 
 export function loadCatalog(catalogId, sourceDir = DATA_DIR) {
-  if (catalogId && !Object.hasOwn(CATALOGS, catalogId)) throw new Error(`Unknown catalog: ${catalogId}`);
-  const records = Object.keys(CATALOGS).flatMap((id) => loadSource(id, sourceDir));
-  const ids = new Set();
-  const titles = new Set();
-  for (const record of records) {
-    if (ids.has(record.id) || titles.has(record.title)) throw new Error(`Duplicate across catalogs: ${record.id}`);
-    ids.add(record.id);
-    titles.add(record.title);
-  }
+  if (catalogId && !["rl", "amt"].includes(catalogId)) throw new Error(`Unknown catalog scope: ${catalogId}`);
+  const records = loadSource(sourceDir);
   return records.filter((record) => !catalogId || record.catalog === catalogId);
 }
 
-export function renderCatalogPage(catalogId) {
-  const config = CATALOGS[catalogId];
-  if (!config) throw new Error(`Unknown catalog: ${catalogId}`);
+export function renderCatalogPage() {
   const template = fs.readFileSync(path.join(ROOT, "templates", "catalog.html"), "utf8");
-  const values = { CATALOG_ID: catalogId, TITLE: config.title, DESCRIPTION: config.description, BASE: config.base,
-    RL_CURRENT: catalogId === "rl" ? 'aria-current="page"' : "",
-    AMT_CURRENT: catalogId === "amt" ? 'aria-current="page"' : "" };
+  const values = { TITLE: CATALOG.title, DESCRIPTION: CATALOG.description, BASE: "./" };
   return template.replace(/\{\{([A-Z_]+)\}\}/g, (_, key) => {
     if (!Object.hasOwn(values, key)) throw new Error(`Unknown template token: ${key}`);
     return values[key];
   });
+}
+
+export function renderLegacyAmtPage() {
+  return fs.readFileSync(path.join(ROOT, "templates", "amt-redirect.html"), "utf8");
 }
 
 function writeOrCheck(filePath, next) {
@@ -264,13 +258,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const catalog = loadCatalog();
   const publicCatalog = catalog.map(({ obsidian_target, ...record }) => record);
   const json = `${JSON.stringify(publicCatalog, null, 2)}\n`;
-  // Preserve the old combined endpoint for existing integrations and paper links.
   writeOrCheck(JSON_PATH, json);
-  for (const [catalogId, config] of Object.entries(CATALOGS)) {
+  writeOrCheck(path.join(ROOT, "site", "index.html"), renderCatalogPage());
+  writeOrCheck(path.join(ROOT, "site", "amt", "index.html"), renderLegacyAmtPage());
+  // Read-only compatibility subsets, not independently maintained catalogs.
+  for (const catalogId of ["rl", "amt"]) {
     const records = publicCatalog.filter((record) => record.catalog === catalogId);
     writeOrCheck(path.join(ROOT, "site", "data", `${catalogId}-literature.json`), `${JSON.stringify(records, null, 2)}\n`);
-    writeOrCheck(path.join(ROOT, "site", config.route, "index.html"), renderCatalogPage(catalogId));
-    console.log(`${catalogId}: ${records.length} records`);
   }
   console.log(`${CHECK_ONLY ? "Checked" : "Built"} ${catalog.length} literature records successfully.`);
 }

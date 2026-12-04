@@ -10,17 +10,10 @@ settings:
       update: "catalog: update literature table via Pages CMS"
 
 content:
-  - name: rl_literature
-    label: MusicGen / RL / Reward catalog
+  - name: literature
+    label: MusicGen / RL / Reward / AMT catalog
     type: file
-    path: platform/data/rl/literature.csv
-    format: datagrid
-    operations:
-      delete: false
-  - name: amt_literature
-    label: Music Transcription (AMT) catalog
-    type: file
-    path: platform/data/amt/literature.csv
+    path: platform/data/literature.csv
     format: datagrid
     operations:
       delete: false

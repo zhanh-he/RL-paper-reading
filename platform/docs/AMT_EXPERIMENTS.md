@@ -1,7 +1,7 @@
 # AMT live experiments
 
 Live page: <https://zhanh-he.github.io/RL-paper-reading/amt/demos/>.
-The AMT catalog's Experiments button opens it; the Music-RL Live page also links to it.
+The unified catalog's AMT Live link opens it; the Music-RL Live page also links to it.
 The page follows the Music-RL Live layout: experiment/sample selection, compact Reward/KL traces,
 checkpoint selection, input/reference/baseline/post-training replay, checkpoint metrics,
 then separate Dataset Protocol, Models and Rewards tabs.
@@ -20,7 +20,7 @@ retain their original URLs and receipts. Do not reinterpret them as a new AMT ex
 - The paper-led score benchmark map is `platform/data/amt/score-study.json`, rendered by `score-study.js` and synchronized with `sync-score-study.mjs`. It owns the 14-system experiment map, dataset/reward design and measured summary; it is not a literature catalog.
 - Real benchmark code and receipts live in `music-trans/score-bench/`; its publisher derives experiment conditions and summary tables from complete-cohort receipts. Head-only adaptation must not be labeled full-model or full-sequence GRPO. Count rollout batches and actual optimizer updates separately.
 - Full run records and experiment code belong under `music-trans/<task>/rl/<method>/runs/<run-id>/`.
-- AMT literature remains in `platform/data/amt/literature.csv`; no literature changes are required to update replay assets.
+- AMT literature uses `domain=AMT` in the single `platform/data/literature.csv`; no literature changes are required to update replay assets.
 
 Use `npm --prefix platform run build`, `npm --prefix platform run check` and
 `npm --prefix platform run test:amt`. The build rejects missing assets, non-MP3 audio,
